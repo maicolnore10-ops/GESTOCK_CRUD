@@ -7,6 +7,7 @@ const app = express();
 const puerto = Number(process.env.PORT || 8082);
 
 app.use(express.json());
+app.use('/v1', require('./src/middlewares/acceso-interno'));
 
 app.get('/health', async (_req, res) => {
   try {
