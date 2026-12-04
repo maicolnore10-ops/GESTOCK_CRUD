@@ -22,7 +22,7 @@ router.param('id', (req, res, next, valor) => {
 
 function leerBodega(cuerpo) {
   const bodega = {};
-  for (const campo of ['codigo', 'nombre', 'direccion', 'ciudad', 'telefono', 'responsable']) {
+  for (const campo of ['nombre', 'direccion', 'ciudad', 'telefono', 'responsable']) {
     const valor = cuerpo?.[campo];
     if (typeof valor !== 'string' || !valor.trim() || valor.includes('\0')) {
       return null;

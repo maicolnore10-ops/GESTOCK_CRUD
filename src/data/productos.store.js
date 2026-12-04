@@ -26,8 +26,8 @@ async function buscarProducto(id) {
 async function crearProducto(producto) {
   const { rows } = await pool.query(`
     INSERT INTO inventario.producto
-      (id_categoria, id_bodega, codigo, nombre, precio, stock, stock_minimo)
-    SELECT c.id, b.id, $3, $4, $5, $6, $7
+      (id_categoria, id_bodega, nombre, precio, stock, stock_minimo)
+    SELECT c.id, b.id, $3, $4, $5, $6
     FROM inventario.categoria AS c
     CROSS JOIN inventario.bodega AS b
     WHERE c.id = $1 AND c.activo AND b.id = $2 AND b.activo
@@ -40,9 +40,9 @@ async function actualizarProducto(id, producto) {
   const { rows } = await pool.query(`
     WITH actualizado AS (
       UPDATE inventario.producto
-      SET id_categoria = $1, id_bodega = $2, codigo = $3, nombre = $4,
-          precio = $5, stock = $6, stock_minimo = COALESCE($7, stock_minimo)
-      WHERE id = $8
+      SET id_categoria = $1, id_bodega = $2, nombre = $3,
+          precio = $4, stock = $5, stock_minimo = COALESCE($6, stock_minimo)
+      WHERE id = $7
         AND (
           id_categoria = $1 OR EXISTS (
             SELECT 1 FROM inventario.categoria WHERE id = $1 AND activo
@@ -57,7 +57,7 @@ async function actualizarProducto(id, producto) {
     )
     SELECT
       (SELECT row_to_json(a) FROM actualizado AS a) AS producto,
-      EXISTS (SELECT 1 FROM inventario.producto WHERE id = $8) AS existe
+      EXISTS (SELECT 1 FROM inventario.producto WHERE id = $7) AS existe
   `, [...valores(producto), id]);
   return rows[0];
 }
@@ -72,7 +72,7 @@ async function eliminarProducto(id) {
 
 function valores(producto) {
   return [
-    producto.id_categoria, producto.id_bodega, producto.codigo,
+    producto.id_categoria, producto.id_bodega,
     producto.nombre, producto.precio, producto.stock, producto.stock_minimo,
   ];
 }

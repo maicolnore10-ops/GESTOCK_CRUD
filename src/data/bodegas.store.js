@@ -22,7 +22,7 @@ async function buscar(id) {
 
 function valores(bodega) {
   return [
-    bodega.codigo, bodega.nombre, bodega.direccion, bodega.ciudad,
+    bodega.nombre, bodega.direccion, bodega.ciudad,
     bodega.telefono, bodega.responsable, bodega.capacidad_maxima,
   ];
 }
@@ -30,8 +30,8 @@ function valores(bodega) {
 async function crear(bodega) {
   const { rows } = await pool.query(`
     INSERT INTO inventario.bodega
-      (codigo, nombre, direccion, ciudad, telefono, responsable, capacidad)
-    VALUES ($1, $2, $3, $4, $5, $6, $7)
+      (nombre, direccion, ciudad, telefono, responsable, capacidad)
+    VALUES ($1, $2, $3, $4, $5, $6)
     RETURNING ${campos}
   `, valores(bodega));
   return rows[0];
@@ -40,9 +40,9 @@ async function crear(bodega) {
 async function actualizar(id, bodega) {
   const { rows } = await pool.query(`
     UPDATE inventario.bodega
-    SET codigo = $1, nombre = $2, direccion = $3, ciudad = $4,
-        telefono = $5, responsable = $6, capacidad = $7
-    WHERE id = $8
+    SET nombre = $1, direccion = $2, ciudad = $3,
+        telefono = $4, responsable = $5, capacidad = $6
+    WHERE id = $7
     RETURNING ${campos}
   `, [...valores(bodega), id]);
   return rows[0];
