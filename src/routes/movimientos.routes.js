@@ -37,7 +37,7 @@ router.post('/', async (req,res) => {
   try {
     await client.query('BEGIN');
     // Serializa operaciones del mismo producto; el stock y el historial se confirman juntos.
-    const {rows:[p]} = await client.query(`SELECT p.id,p.nombre,p.codigo,p.stock,p.activo,
+    const {rows:[p]} = await client.query(`SELECT p.id,p.id_bodega,p.nombre,p.codigo,p.stock,p.activo,
       b.nombre AS bodega,b.activo AS bodega_activa FROM inventario.producto p
       JOIN inventario.bodega b ON b.id=p.id_bodega WHERE p.codigo=$1 FOR UPDATE OF p`, [codigo]);
     if (!p) { await client.query('ROLLBACK'); return responder(res,404,'Producto no encontrado'); }
@@ -58,9 +58,9 @@ router.post('/', async (req,res) => {
       await client.query('UPDATE inventario.producto SET stock=$1 WHERE id=$2',[stock,p.id]);
     }
     const {rows:[m]} = await client.query(`INSERT INTO inventario.movimiento
-      (id_producto,tipo,cantidad,responsable,origen_destino,motivo,observaciones,estado,codigo_producto,nombre_producto,bodega_nombre,solicitud_id)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id`,
-      [p.id,d.tipo,d.cantidad,responsable,origen,motivo,observaciones,d.estado,p.codigo,p.nombre,p.bodega,d.solicitud_id]);
+      (id_producto,tipo,cantidad,responsable,origen_destino,motivo,observaciones,estado,codigo_producto,nombre_producto,bodega_nombre,solicitud_id,id_bodega)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING id`,
+      [p.id,d.tipo,d.cantidad,responsable,origen,motivo,observaciones,d.estado,p.codigo,p.nombre,p.bodega,d.solicitud_id,p.id_bodega]);
     const {rows:[registro]}=await client.query(consulta+' WHERE m.id=$1',[m.id]);
     await client.query('COMMIT');
     return responder(res,201,'Movimiento registrado con éxito',registro);
