@@ -30,7 +30,7 @@ async function crearProducto(producto) {
     SELECT c.id, b.id, $3, $4, $5, $6
     FROM inventario.categoria AS c
     CROSS JOIN inventario.bodega AS b
-    WHERE c.id = $1 AND c.activo AND b.id = $2 AND b.activo
+    WHERE c.id = $1 AND c.activo AND b.id = $2 AND b.activo AND c.id_empresa IS NOT DISTINCT FROM b.id_empresa
     RETURNING ${campos}
   `, valores(producto));
   return rows[0];
@@ -43,6 +43,7 @@ async function actualizarProducto(id, producto) {
       SET id_categoria = $1, id_bodega = $2, nombre = $3,
           precio = $4, stock = $5, stock_minimo = COALESCE($6, stock_minimo)
       WHERE id = $7
+ AND EXISTS(SELECT 1 FROM inventario.categoria c JOIN inventario.bodega b ON c.id_empresa IS NOT DISTINCT FROM b.id_empresa WHERE c.id=$1 AND b.id=$2)
         AND (
           id_categoria = $1 OR EXISTS (
             SELECT 1 FROM inventario.categoria WHERE id = $1 AND activo

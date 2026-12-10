@@ -20,7 +20,18 @@ function leerEmpresa(cuerpo) {
     return null;
   }
 
-  return { nombre: nombre.trim(), correo: correo.trim(), moneda, formato_fecha };
+  let perfil=null;
+  if(cuerpo.perfil!==undefined){
+    perfil={};
+    for(const k of ['razon_social','nit','matricula_mercantil','domicilio','ciudad','departamento','representante_legal','telefono','correo_datos','sitio_web']){
+      const v=cuerpo.perfil?.[k];
+      if(typeof v!=='string'||v.length>300||v.includes('\0'))return null;
+      perfil[k]=v.trim();
+    }
+    if(perfil.razon_social.length<3||!perfil.domicilio||!perfil.ciudad||!perfil.departamento||!perfil.representante_legal||!/^\S+@\S+\.\S+$/.test(perfil.correo_datos))return null;
+    if(perfil.sitio_web){try{const u=new URL(perfil.sitio_web);if(!['https:','http:'].includes(u.protocol))return null;}catch{return null;}}
+  }
+  return { nombre: nombre.trim(), correo: correo.trim(), moneda, formato_fecha, perfil };
 }
 
 router.param('id', (_req, res, next, valor) => {
@@ -52,6 +63,8 @@ router.put('/:id', async (req, res) => {
   const entrada = leerEmpresa(req.body);
   if (!entrada) return responder(res, 400, 'Revisa el nombre, correo, moneda y formato de fecha');
 
+  const previa=await empresas.buscar(res.locals.idEmpresa);
+  if(previa && !previa.configurada && !entrada.perfil) return responder(res,400,"Completa los datos de la empresa");
   const empresa = await empresas.actualizar(res.locals.idEmpresa, entrada);
   if (!empresa) return responder(res, 404, 'Empresa no encontrada');
   return responder(res, 200, 'Empresa actualizada con éxito', empresa);
