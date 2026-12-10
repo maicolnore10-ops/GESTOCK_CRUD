@@ -65,8 +65,17 @@ const empresas = require('./src/routes/empresas.routes');
 app.use('/v1/empresas', empresas.router);
 app.use('/v1/empresas', empresas.manejarError);
 
+<<<<<<< HEAD
 app.use('/v1/movimientos', require('./src/routes/movimientos.routes'));
 app.use('/v1/panel', require('./src/routes/panel.routes'));
+=======
+app.use('/v1/panel', require('./src/routes/panel.routes'));
+ feature/nore
+app.use('/v1/movimientos', require('./src/routes/movimientos.routes'));
+
+
+const mantenimientosRoutes = require('./src/routes/mantenimientos.routes');
+>>>>>>> b52642c192e32e545c0da0c226ea162244da0b0c
 
 
 app.listen(puerto, '127.0.0.1', (error) => {
