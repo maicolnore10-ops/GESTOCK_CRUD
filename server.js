@@ -39,7 +39,13 @@ app.use('/v1/empresas', empresas.router);
 app.use('/v1/empresas', empresas.manejarError);
 
 app.use('/v1/panel', require('./src/routes/panel.routes'));
+ feature/nore
 app.use('/v1/movimientos', require('./src/routes/movimientos.routes'));
+
+
+const mantenimientosRoutes = require('./src/routes/mantenimientos.routes');
+
+
 app.listen(puerto, '127.0.0.1', (error) => {
   if (error) {
     console.error('No se pudo iniciar el CRUD:', error.message);
