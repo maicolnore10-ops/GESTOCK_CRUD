@@ -18,12 +18,11 @@ function obtenerID(req) {
 
 function leerProducto(cuerpo, stockMinimoPredeterminado) {
   const {
-    id_categoria, id_bodega, codigo, nombre, precio, stock,
+    id_categoria, id_bodega, nombre, precio, stock,
     stock_minimo = stockMinimoPredeterminado,
   } = cuerpo ?? {};
 
   if (!enteroValido(id_categoria, 1) || !enteroValido(id_bodega, 1) ||
-      typeof codigo !== 'string' || !codigo.trim() ||
       typeof nombre !== 'string' || !nombre.trim() ||
       !Number.isFinite(precio) || precio < 0 || precio > 9999999999.99 ||
       !enteroValido(stock, 0) ||
@@ -32,7 +31,7 @@ function leerProducto(cuerpo, stockMinimoPredeterminado) {
   }
 
   return {
-    id_categoria, id_bodega, codigo: codigo.trim(), nombre: nombre.trim(),
+    id_categoria, id_bodega, nombre: nombre.trim(),
     precio, stock, stock_minimo,
   };
 }

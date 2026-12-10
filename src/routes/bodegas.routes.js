@@ -22,7 +22,7 @@ router.param('id', (req, res, next, valor) => {
 
 function leerBodega(cuerpo) {
   const bodega = {};
-  for (const campo of ['codigo', 'nombre', 'direccion', 'ciudad', 'telefono', 'responsable']) {
+  for (const campo of ['nombre', 'direccion', 'ciudad', 'telefono', 'responsable']) {
     const valor = cuerpo?.[campo];
     if (typeof valor !== 'string' || !valor.trim() || valor.includes('\0')) {
       return null;
@@ -36,12 +36,17 @@ function leerBodega(cuerpo) {
   }
 
   bodega.capacidad_maxima = capacidad;
+  const empresa=cuerpo?.id_empresa;
+  if (empresa !== undefined && empresa !== null && (!Number.isInteger(empresa)||empresa<1||empresa>enteroMaximo)) return null;
+  bodega.id_empresa=empresa ?? null;
   return bodega;
 }
 
 router.get('/', async (_req, res) => {
   return responder(res, 200, 'Lista de bodegas obtenida con éxito', await bodegas.listar());
 });
+
+router.get('/empresas', async (_req,res)=>responder(res,200,'Empresas disponibles',await bodegas.empresas()));
 
 router.get('/:id', async (_req, res) => {
   const datos = await bodegas.buscar(res.locals.idBodega);
@@ -53,7 +58,9 @@ router.post('/', async (req, res) => {
   const bodega = leerBodega(req.body);
   if (!bodega) return responder(res, 400, 'Revisa los campos obligatorios y la capacidad máxima');
 
+  if (!bodega.id_empresa) return responder(res,400,'Selecciona una empresa activa');
   const datos = await bodegas.crear(bodega);
+  if (!datos) return responder(res,400,'Selecciona una empresa activa');
   return responder(res, 201, 'Bodega creada con éxito', datos);
 });
 
@@ -62,7 +69,7 @@ router.put('/:id', async (req, res) => {
   if (!bodega) return responder(res, 400, 'Revisa los campos obligatorios y la capacidad máxima');
 
   const datos = await bodegas.actualizar(res.locals.idBodega, bodega);
-  if (!datos) return responder(res, 404, 'La bodega solicitada no existe');
+  if (!datos) return await bodegas.buscar(res.locals.idBodega) ? responder(res,400,'Selecciona una empresa activa') : responder(res,404,'La bodega solicitada no existe');
   return responder(res, 200, 'Bodega actualizada con éxito', datos);
 });
 
